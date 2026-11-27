@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>봉화 시종점 버스 시간표</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1c2a22;--mu:#6b7a70;--ac:#1f7a4d;--ac2:#d9482b;--ln:#e2e0d8;--hl:#e6f4ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b2420;--tx:#e8efe9;--mu:#92a398;--ac:#4cc98a;--ac2:#ff7a5c;--ln:#2c3832;--hl:#1f3a2c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b2420;--tx:#e8efe9;--mu:#92a398;--ac:#4cc98a;--ac2:#ff7a5c;--ln:#2c3832;--hl:#1f3a2c;color-scheme:dark}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;max-width:520px;padding:16px}
+h1{font-size:19px;margin:4px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.seg{display:flex;background:var(--ln);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-weight:600;padding:10px 2px;border-radius:10px;font-size:14px}
+.seg button.on{background:var(--card);color:var(--ac);box-shadow:0 1px 3px #0002}
+.next{background:var(--ac);color:#fff;border-radius:16px;padding:16px;margin:12px 0}
+.next b{font-size:28px;display:block}.next span{font-size:13px;opacity:.92}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px;border:1px solid var(--ln)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}.row.past{opacity:.38}.row.nx{background:var(--hl);border-radius:10px;border:0}
+.t{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:68px}
+.no{font-size:12px;font-weight:700;background:var(--ac2);color:#fff;border-radius:8px;padding:3px 7px}
+.d{flex:1;font-size:12.5px;color:var(--mu);line-height:1.45}.d strong{color:var(--tx);font-weight:600}
+.badge{font-size:11px;color:var(--ac);font-weight:700}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--tx);font:12px "Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.note{font-size:12px;color:var(--mu);line-height:1.6;margin:6px 4px}
+</style></head><body>
+<h1>🚌 봉화 시종점 버스 시간표</h1>
+<div class="sub">동서트레일 접근 농어촌버스 · 봉화공용터미널 기준</div>
+<div class="seg" id="dest"></div>
+<div class="seg" id="dir"><button data-v="go" class="on">봉화 출발 →</button><button data-v="back">← 돌아오기</button></div>
+<div class="next" id="next"></div>
+<div class="card"><svg id="map"></svg></div>
+<div class="card" id="list"></div>
+<div class="note" id="note"></div>
+<script>
+var X=function(a){return{go:a.map(function(r){return[r[0],r[1],r[2],r[4]||""]}),back:a.map(function(r){return[r[0],r[2],r[3],r[4]||""]})}};
+var D={
+m:Object.assign({n:"오전약수탕",tag:"동서트레일 46구간 종점 · 47구간 시점",stops:["봉화공용터미널","어린이문구사","삼계(회전교차로)","유기마을","앞결","북지리","가평리","서리","물야면사무소","농협주유소","오전약수탕"]},X([["22","07:20","07:55","08:25","생달 경유"],["22","09:35","10:05","10:45","생달 경유(10:10) · 복귀 뒷결"],["21-3","11:20","12:00","12:40","뒷결 경유"],["21","12:40","13:10","13:40",""],["22","14:10","14:45","15:10","생달 경유"],["21-2","15:20","16:00","16:30","뒷결 경유"],["21","16:20","16:50","17:20",""],["22","18:40","19:10","19:40",""],["20","19:30","19:45","20:00","⚠ 물야까지만 운행"]])),
+b:Object.assign({n:"부석",tag:"봉화 ↔ 소천(부석)",stops:["봉화공용터미널","삼계·유기마을","앞결","북지·숫골","황해·가평1리","서리","물야면사무소","사곡","압동","용암1리·망감","소천(부석)"]},X([["23","06:20","06:50","07:20"],["23","08:35","09:10","09:40"],["23","12:00","12:35","13:05"],["23","14:50","15:25","15:55"],["23","17:05","17:35","18:00"]])),
+c:{n:"춘양(48구간)",tag:"동서트레일 48구간 시점·종점(춘양버스터미널) · 봉화 ↔ 봉성(동양)·법전·춘양",stops:["봉화공용터미널","어린이문구사","닭실마을","용두","창평","다덕약수탕","풍정","법전중학교","방전삼거리","춘양사랑의원","춘양버스터미널"],
+go:[["51","06:00","06:35","두내 07:00, 서벽 07:15"],["52","07:00","07:30","(서벽방면) 애당2리 경유 · 조재 08:25, 상금정 08:45"],["57","08:00","08:35","(58)석포 09:50, 춘양 10:55"],["53","08:40","09:20","서벽 09:45"],["51","09:35","10:20","두내 10:55, 서벽 11:05"],["53","11:00","11:40","서벽 12:05"],["51","11:50","12:40","두내 13:20, 서벽 13:35"],["50","12:40","13:10","(69)삼동 14:00"],["71","13:10","13:45","(72)현동 14:40"],["53","13:40","14:20","서벽 14:45, 산림고 15:05"],["53","14:20","15:05","서벽 15:35"],["51","15:30","16:10","두내 16:35, 서벽 16:50"],["52","16:40","17:20","(춘양방면) 애당2리 경유 · 상금정 18:05"],["59","17:20","18:00","(두음방면) 현동 18:40"],["50","17:50","18:30","(63)우련전 19:00"],["53","18:20","19:00","서벽 19:25"],["53","18:55","19:30","서벽 19:50"],["50","19:30","20:00",""],["53","20:10","20:40",""]],
+back:[["51","07:45","08:15",""],["50","08:10","08:40",""],["50","08:35","09:05",""],["50","09:05","09:35",""],["52","09:25","09:55",""],["53","10:10","10:40",""],["50","10:50","11:20",""],["51","11:30","12:00",""],["53","12:30","13:00",""],["51","14:05","14:35",""],["53","15:15","15:45",""],["57","15:35","16:05",""],["53","16:00","16:30",""],["51","17:15","17:45",""],["50","18:35","19:05",""],["52","19:00","19:30",""],["59","19:20","19:50",""],["53","19:50","20:20",""]]}};
+var S={v:"m",d:"go"},K=Object.keys(D);
+document.getElementById("dest").innerHTML=K.map(function(k,i){return'<button data-v="'+k+'"'+(i?'':' class="on"')+'>'+D[k].n+'</button>'}).join("");
+function m(t){var a=t.split(":");return+a[0]*60+ +a[1]}
+function now(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");return+p[0]*60+ +p[1]}
+function map(){var st=D[S.v].stops,h=34*(st.length-1)+50,s='';
+ s+='<polyline points="'+st.map(function(_,i){return"34,"+(25+i*34)}).join(" ")+'" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round"/>';
+ st.forEach(function(n,i){var e=i==0||i==st.length-1;s+='<circle cx="34" cy="'+(25+i*34)+'" r="'+(e?8:5)+'" fill="'+(i==st.length-1?"var(--ac2)":e?"var(--ac)":"var(--card)")+'" stroke="var(--ac)" stroke-width="2.5"/><text x="54" y="'+(29+i*34)+'"'+(e?' font-weight="700"':'')+'>'+n+'</text>'});
+ var M=document.getElementById("map");M.setAttribute("viewBox","0 0 340 "+h);M.innerHTML=s}
+function render(){var d=D[S.v],rows=d[S.d],n=now(),nx=-1,to=S.d=="go"?d.n:"봉화";
+ rows.forEach(function(r,i){if(nx<0&&m(r[1])>=n)nx=i});
+ var h=rows.map(function(r,i){return'<div class="row'+(m(r[1])<n?" past":"")+(i==nx?" nx":"")+'"><div class="t">'+r[1]+'</div><span class="no">'+r[0]+'번</span><div class="d">→ '+to+' <strong>'+r[2]+'</strong> 도착'+(r[3]?'<br>'+r[3]:'')+'</div>'+(i==nx?'<span class="badge">다음</span>':'')+'</div>'}).join("");
+ document.getElementById("list").innerHTML=h;
+ var from=S.d=="go"?"봉화터미널":d.n,hh=Math.floor(n/60)+":"+("0"+n%60).slice(-2),el=document.getElementById("next");
+ if(nx<0)el.innerHTML='<span>현재 '+hh+'</span><b>오늘 운행 종료</b><span>첫차 '+rows[0][1]+' ('+from+' 출발)</span>';
+ else{var r=rows[nx],df=m(r[1])-n;el.innerHTML='<span>현재 '+hh+' · 다음 버스 '+r[0]+'번</span><b>'+r[1]+' ('+(df>=60?Math.floor(df/60)+"시간 ":"")+df%60+'분 후)</b><span>'+from+' 출발 → '+to+' '+r[2]+' 도착</span>'}
+ document.getElementById("note").innerHTML="<b>"+d.tag+"</b><br>괄호 안 번호·시간은 환승·연장 운행 정보입니다.<br>운행 시간은 변동될 수 있으니 탑승 전 확인하세요."}
+["dest","dir"].forEach(function(id){document.getElementById(id).onclick=function(e){var b=e.target.closest("button");if(!b)return;
+ [].forEach.call(this.children,function(c){c.classList.remove("on")});b.classList.add("on");S[id=="dest"?"v":"d"]=b.dataset.v;map();render()}});
+map();render();setInterval(render,30000);
+</script></body></html>
